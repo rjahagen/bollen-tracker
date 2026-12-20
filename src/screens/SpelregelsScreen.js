@@ -77,6 +77,7 @@ export default   function SpelregelsScreen({ th, go, S, themeName }) {
           sections: [
             { heading: "Volgorde", body: "Je begint bij nummer 1 en moet elk nummer in oplopende volgorde raken voordat je verder mag. Een Single telt als 1 stap vooruit, een Double als 2 stappen en een Triple als 3 stappen." },
             { heading: "De bull", body: "Zodra je bij 20 bent gekomen, is de bull je volgende doel. Om te winnen heb je een van de volgende nodig:\n• 1x Bullseye\n• 2x Bull in dezelfde ronde (voordat je de beurt doorgeeft)\n• 3x Bull, verspreid over meerdere ronden" },
+            { heading: "Uitschakeling", body: "Zodra een speler/team voor de Bull gaat, is elke speler/team die nog onder de 10 staat verloren en gooit niet meer mee. Bij 3 of meer spelers/teams gaat het spel verder met de spelers/teams die op 10 of hoger staan. Blijft er maar één over, dan wint die." },
             { heading: "Teamspel", body: "Bij teamspel spelen twee spelers samen als één team en delen ze dezelfde voortgang. Per beurt gooit steeds een andere speler van het team, om en om." },
             { heading: "Ongedaan maken", body: "Verkeerde knop geraakt? Gebruik 'Ongedaan maken' om de laatste worp of beurtwissel terug te draaien — dit werkt ook nog nadat een team net heeft gewonnen." },
           ],
@@ -87,6 +88,7 @@ export default   function SpelregelsScreen({ th, go, S, themeName }) {
           sections: [
             { heading: "Order", body: "You start at number 1 and must hit each number in ascending order before moving on. A Single counts as 1 step forward, a Double as 2 steps, and a Triple as 3 steps." },
             { heading: "The bull", body: "Once you've reached 20, the bull is your next target. To win you need one of:\n• 1x Bullseye\n• 2x Bull in the same round (before passing the turn)\n• 3x Bull, spread across multiple rounds" },
+            { heading: "Elimination", body: "As soon as a player/team goes for the Bull, every player/team still below 10 has lost and does not play any further. With 3 or more players/teams the game continues with those on 10 or higher. If only one is left, that one wins." },
             { heading: "Team play", body: "In team play, two players play together as one team and share the same progress. Each turn a different team member throws, alternating." },
             { heading: "Undo", body: "Hit the wrong button? Use 'Undo' to revert the last throw or turn change — this still works even right after a team has just won." },
           ],

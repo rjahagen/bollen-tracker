@@ -21,11 +21,11 @@ function dbWedge(cx, cy, rInner, rOuter, startAngle, endAngle) {
 
 const DART_HILITE = "#ffd23f"; // fixed high-contrast highlight — stays visible in every theme, incl. zen (th.gold is black there)
 
-function DartBoard({ target, th, size=260 }) {
+function DartBoard({ target, th, size=290 }) {
   const cx=130, cy=130;
   const R = { edge:116, dblOuter:116, dblInner:106, singleOuterOuter:106, singleOuterInner:64, trebleOuter:64, trebleInner:56, singleInnerOuter:56, singleInnerInner:16, bullOuter:16, bullInner:7 };
   const dark="#14161c", light="#e9e2d0", red="#c22a3e", green="#0c5c3c";
-  const labelR = 127;
+  const labelR = 129;
   return (
     <>
       <style>{`
@@ -33,7 +33,7 @@ function DartBoard({ target, th, size=260 }) {
         .dart-hilite { animation: dartHilitePulse 1.3s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) { .dart-hilite { animation:none; } }
       `}</style>
-      <svg viewBox="0 0 260 260" style={{width:size,height:size,display:"block"}}>
+      <svg viewBox="-16 -16 292 292" style={{width:size,height:size,display:"block"}}>
         <defs>
           <filter id="dartHiliteGlow" x="-80%" y="-80%" width="260%" height="260%">
             <feGaussianBlur stdDeviation="4.5" result="blur"/>
@@ -44,7 +44,7 @@ function DartBoard({ target, th, size=260 }) {
             </feMerge>
           </filter>
         </defs>
-        <circle cx={cx} cy={cy} r={122} fill="#05070a"/>
+        <circle cx={cx} cy={cy} r={143} fill="#05070a"/>
         {DARTBOARD_ORDER.map((num,i)=>{
           const center = i*18, start = center-9, end = center+9;
           const alt = i%2===1;
@@ -83,6 +83,20 @@ function DartBoard({ target, th, size=260 }) {
   );
 }
 
+// Rule: as soon as a player/team is going for the Bull, every player/team still below 10 is out.
+// If only one player/team is left, that one wins; with 3+ the game continues with those on 10 or higher.
+const ELIMINATION_BELOW = 10;
+function applyElimination(units) {
+  if (!units.some(u=>!u.out && u.position>20)) return { units, winner:null };
+  const next = units.map(u => (!u.out && !u.finished && u.position<ELIMINATION_BELOW) ? { ...u, out:true } : u);
+  const alive = next.filter(u=>!u.out);
+  if (alive.length===1) {
+    const w = { ...alive[0], finished:true, finishedWith:"Eliminatie" };
+    return { units: next.map(u=>u.id===w.id?w:u), winner:w };
+  }
+  return { units: next, winner:null };
+}
+
 function unitLabel(unit) { return unit ? unit.members.map(m=>m.name).join(" & ") : ""; }
 function activeThrower(unit) { return unit ? unit.members[(unit.throwerIdx||0) % unit.members.length] : null; }
 
@@ -90,6 +104,7 @@ function finishText(fw) {
   if (fw==="Bullseye") return "de Bullseye 🎯";
   if (fw==="2x Bull in dezelfde ronde") return "2x Bull in dezelfde ronde";
   if (fw==="3x Bull") return "3x Bull (verspreid over meerdere ronden)";
+  if (fw==="Eliminatie") return "als laatste overgebleven (alle anderen stonden onder 10 toen de Bull werd bereikt)";
   return "de Bull";
 }
 
@@ -212,7 +227,9 @@ export default function DartsScreen({ th, go, S, themeName, groupFriends=[], sav
       u.position = Math.min(21, u.position+mult);
       u.dartsThisTurn = (u.dartsThisTurn||0)+1;
       if (u.dartsThisTurn>=DARTS_PER_TURN) { u.dartsThisTurn = 0; flashBonusNote(); }
-      return next;
+      const res = applyElimination(next);
+      if (res.winner) setWinner(res.winner);
+      return res.units;
     });
   }
 
@@ -254,7 +271,7 @@ export default function DartsScreen({ th, go, S, themeName, groupFriends=[], sav
     let nextIdx = currentIdx;
     for (let k=1;k<=units.length;k++) {
       const idx = (currentIdx+k) % units.length;
-      if (!units[idx].finished) { nextIdx = idx; break; }
+      if (!units[idx].finished && !units[idx].out) { nextIdx = idx; break; }
     }
     const outgoing = units[currentIdx];
     const missed = Math.max(0, DARTS_PER_TURN-(outgoing.dartsThisTurn||0));
@@ -391,7 +408,7 @@ export default function DartsScreen({ th, go, S, themeName, groupFriends=[], sav
             <div style={{fontSize:26,fontWeight:700,color:th.gold,letterSpacing:2,textTransform:"uppercase",fontFamily:th.titleFont}}>🏆 {unitLabel(winner)}</div>
             <div style={{fontSize:13,color:th.textMid,marginTop:4,marginBottom:20}}>Uitgegooid met {finishText(winner.finishedWith)}</div>
             <div style={{display:"flex",justifyContent:"center",marginBottom:24}}>
-              <DartBoard target={null} th={th} size={220}/>
+              <DartBoard target={null} th={th} size={250}/>
             </div>
             <button style={{...S.secondary,marginBottom:10}} disabled={history.length===0} onClick={undo}>↺ Ongedaan maken</button>
             <button style={S.primary} onClick={newGame}>Nieuw spel</button>
@@ -445,12 +462,14 @@ export default function DartsScreen({ th, go, S, themeName, groupFriends=[], sav
             <div style={{textAlign:"left"}}>
               <p style={{...S.label,margin:"8px 0"}}>Stand</p>
               {units.map((u,i)=>(
-                <div key={u.id} style={{...S.card,display:"flex",alignItems:"center",gap:12,margin:"6px 0",border:`1px solid ${i===currentIdx?th.gold:th.border}`}}>
+                <div key={u.id} style={{...S.card,display:"flex",alignItems:"center",gap:12,margin:"6px 0",border:`1px solid ${i===currentIdx&&!u.out?th.gold:th.border}`,opacity:u.out?0.45:1}}>
                   <div style={{display:"flex",gap:4}}>
                     {u.members.map(m=><Avatar key={m.id} player={m} th={th} size={32}/>)}
                   </div>
-                  <div style={{flex:1,fontWeight:700,fontSize:14,color:i===currentIdx?th.gold:th.text,letterSpacing:1}}>{unitLabel(u)}</div>
-                  <div style={{fontSize:13,color:th.textDim}}>Doel: <b style={{color:th.text}}>{targetOf(u)}</b></div>
+                  <div style={{flex:1,fontWeight:700,fontSize:14,color:i===currentIdx&&!u.out?th.gold:th.text,letterSpacing:1,textDecoration:u.out?"line-through":"none"}}>{unitLabel(u)}</div>
+                  {u.out
+                    ? <div style={{fontSize:12,color:th.textDim,letterSpacing:1,textTransform:"uppercase"}}>Uitgeschakeld</div>
+                    : <div style={{fontSize:13,color:th.textDim}}>Doel: <b style={{color:th.text}}>{targetOf(u)}</b></div>}
                 </div>
               ))}
             </div>
