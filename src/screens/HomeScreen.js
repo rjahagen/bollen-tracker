@@ -11,7 +11,7 @@ function ThemeSwitcher({ themeName, setThemeName, th }) {
         const isZenActive = isActive && key==="zen";
         return (
           <button key={key} onClick={()=>setThemeName(key)} style={{
-            padding:"5px 14px", fontSize: themeName==="ski"?13:11, letterSpacing: themeName==="ski"?0:1, textTransform: themeName==="ski"?"none":"uppercase",
+            padding:"5px 14px", fontSize: themeName==="ski"?13:themeName==="sg"?12:11, letterSpacing: (themeName==="ski"||themeName==="sg")?0:1, textTransform: (themeName==="ski"||themeName==="sg")?"none":"uppercase",
             borderRadius:20, cursor:"pointer", fontFamily: themeName==="ski"?th.titleFont:th.font,
             background: isZenActive ? "transparent" : isActive ? th.gold : "transparent",
             color: isZenActive ? "#8b1a1a" : isActive ? th.bg : th.textDim,
@@ -110,8 +110,14 @@ export default function HomeScreen({ th, S, themeName, setThemeName, isIPad, cur
   const LogoBlock = themeName==="ski" ? SkiHero : (
     <div style={{textAlign:"center",padding: isIPad ? "40px 32px 24px" : "32px 24px 20px"}}>
       {themeName==="wsw"&&<style>{`@keyframes wswTitleGlow{0%{background-position:0% center}100%{background-position:300% center}}@media (prefers-reduced-motion: reduce){.wsw-title-glow{animation:none!important}}`}</style>}
-      <div style={{width:isIPad?120:100,height:isIPad?120:100,margin:"0 auto 18px",borderRadius:18,border:`1px solid ${th.border}`,overflow:"hidden",boxShadow:themeName==="zen"?"none":themeName==="wsw"?"0 0 28px rgba(255,46,230,0.35), 0 0 50px rgba(0,240,255,0.18)":"0 0 24px rgba(207,157,123,0.12)",background:th.surface}}>
-        {themeName==="zen"?(
+      <div style={{width:isIPad?120:100,height:isIPad?120:100,margin:"0 auto 18px",borderRadius:18,border:`1px solid ${th.border}`,overflow:"hidden",boxShadow:themeName==="zen"?"none":themeName==="sg"?"0 10px 28px rgba(255,62,67,0.28)":themeName==="wsw"?"0 0 28px rgba(255,46,230,0.35), 0 0 50px rgba(0,240,255,0.18)":"0 0 24px rgba(207,157,123,0.12)",background:th.surface}}>
+        {themeName==="sg"?(
+          <svg viewBox="0 0 100 100" style={{width:"100%",height:"100%"}} xmlns="http://www.w3.org/2000/svg">
+            <rect width="100" height="100" fill="#FF3E43"/>
+            <circle cx="50" cy="50" r="31" fill="none" stroke="#FFFFFF" strokeWidth="9"/>
+            <text x="50" y="63" fontSize="36" textAnchor="middle" fill="#FFFFFF" fontFamily="Arial,sans-serif">♠</text>
+          </svg>
+        ):themeName==="zen"?(
           <svg viewBox="0 0 100 100" style={{width:"100%",height:"100%"}} xmlns="http://www.w3.org/2000/svg">
             <rect width="100" height="100" fill="#faf7f2"/>
             <rect x="3" y="3" width="94" height="94" rx="7" fill="none" stroke="#c8b49a" strokeWidth="0.8"/>
@@ -152,8 +158,8 @@ export default function HomeScreen({ th, S, themeName, setThemeName, isIPad, cur
           <img src="/Logo-Normal.jpg" alt="logo" style={{width:"100%",height:"100%",objectFit:"cover"}}/>
         )}
       </div>
-      <h1 className={themeName==="wsw"?"wsw-title-glow":undefined} style={{fontSize:isIPad?40:34,fontWeight:700,letterSpacing:6,textTransform:"uppercase",margin:"0 0 4px",fontFamily:th.titleFont,...(themeName==="wsw"?{background:"linear-gradient(90deg,#ff2ee6,#7f5bff,#00f0ff,#ff2ee6)",backgroundSize:"300% auto",WebkitBackgroundClip:"text",backgroundClip:"text",color:"transparent",textShadow:"0 0 30px rgba(255,46,230,0.45)",animation:"wswTitleGlow 6s linear infinite"}:{color:th.gold})}}>Cards</h1>
-      <p style={{color:th.textMid,fontSize:11,letterSpacing:3,textTransform:"uppercase",margin:0}}>Kaartspellen</p>
+      <h1 className={themeName==="wsw"?"wsw-title-glow":undefined} style={{fontSize:isIPad?40:34,fontWeight:700,letterSpacing:6,textTransform:"uppercase",margin:"0 0 4px",fontFamily:th.titleFont,...(themeName==="wsw"?{background:"linear-gradient(90deg,#ff2ee6,#7f5bff,#00f0ff,#ff2ee6)",backgroundSize:"300% auto",WebkitBackgroundClip:"text",backgroundClip:"text",color:"transparent",textShadow:"0 0 30px rgba(255,46,230,0.45)",animation:"wswTitleGlow 6s linear infinite"}:themeName==="sg"?{color:th.text,fontWeight:800,letterSpacing:-1,textTransform:"none"}:{color:th.gold})}}>Cards</h1>
+      <p style={themeName==="sg"?{color:th.gold,fontSize:16,fontWeight:700,margin:0}:{color:th.textMid,fontSize:11,letterSpacing:3,textTransform:"uppercase",margin:0}}>Kaartspellen</p>
       <ThemeSwitcher themeName={themeName} setThemeName={setThemeName} th={th}/>
     </div>
   );
@@ -163,14 +169,18 @@ export default function HomeScreen({ th, S, themeName, setThemeName, isIPad, cur
       {themeName==="ski"&&<div style={{padding:"16px 0 4px"}}><ThemeSwitcher themeName={themeName} setThemeName={setThemeName} th={th}/></div>}
       {menuItems.map(({label,sub,action,accentBorder,live})=>(
         <div key={label} style={{...S.card,cursor:"pointer",marginBottom:8,border:accentBorder||`1px solid ${th.border}`,position:"relative"}} onClick={action}>
-          {live&&<span style={{position:"absolute",top:8,right:36,background:themeName==="ski"?"#B23B2E":"#c0392b",color:"#fff",fontSize:9,fontWeight:800,letterSpacing:2,padding:"2px 6px",borderRadius:10,textTransform:"uppercase"}}>LIVE</span>}
+          {live&&<span style={{position:"absolute",top:8,right:themeName==="sg"?56:36,background:themeName==="ski"?"#B23B2E":themeName==="sg"?"#FF3E43":"#c0392b",color:"#fff",fontSize:9,fontWeight:800,letterSpacing:2,padding:"2px 6px",borderRadius:10,textTransform:"uppercase"}}>LIVE</span>}
           <div style={S.row}>
             <div style={{flex:1}}>
-              <div style={{color:live?"#e74c3c":th.gold,fontWeight:700,fontSize:themeName==="ski"?19:16,letterSpacing:themeName==="ski"?0:2,textTransform:themeName==="ski"?"none":"uppercase",fontFamily:th.titleFont}}>{label}</div>
+              <div style={{color:live?"#e74c3c":themeName==="sg"?th.text:th.gold,fontWeight:themeName==="sg"?800:700,fontSize:themeName==="ski"?19:themeName==="sg"?17:16,letterSpacing:(themeName==="ski"||themeName==="sg")?0:2,textTransform:(themeName==="ski"||themeName==="sg")?"none":"uppercase",fontFamily:th.titleFont}}>{label}</div>
               <div style={{color:th.textMid,fontSize:12,marginTop:3}}>{sub}</div>
             </div>
             {themeName==="ski"?(
               <svg width="15" height="15" viewBox="0 0 16 16"><polygon points="4,2 12,8 4,14" fill="none" stroke="#2C4A68" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round"/></svg>
+            ):themeName==="sg"?(
+              <div style={{width:32,height:32,borderRadius:10,background:"#FFFFFF",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
+                <svg width="14" height="14" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" fill="none" stroke="#FF3E43" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              </div>
             ):(
               <div style={{color:th.textDim,fontSize:20}}>›</div>
             )}

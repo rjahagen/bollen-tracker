@@ -244,6 +244,17 @@ export default function App() {
     label:     { color:th.textDim, fontSize:11, fontWeight:700, letterSpacing:2, textTransform:"uppercase", display:"block", marginBottom:6 },
     row:       { display:"flex", alignItems:"center", gap:12 },
   };
+  const isSG = themeName==="sg";
+  if (isSG) {
+    Object.assign(S.header,   { borderBottom:"none", background:"#FFFFFF" });
+    Object.assign(S.title,    { color:th.text, fontWeight:800, letterSpacing:-0.3, textTransform:"none", fontSize:21 });
+    Object.assign(S.backBtn,  { border:"none", background:"#F7F7F7", color:th.text, borderRadius:12, fontWeight:700 });
+    Object.assign(S.card,     { borderRadius:20, border:"none", padding:"16px 18px" });
+    Object.assign(S.primary,  { background:th.gold, border:"none", color:"#FFFFFF", borderRadius:12, letterSpacing:0, textTransform:"none", fontSize:16, fontWeight:700, padding:"14px 24px 16px", boxShadow:"0 6px 18px rgba(255,62,67,0.25)" });
+    Object.assign(S.secondary,{ background:"#FFFFFF", border:`1.5px solid ${th.text}`, color:th.text, borderRadius:12, letterSpacing:0, fontSize:15, fontWeight:600 });
+    Object.assign(S.input,    { borderRadius:12, border:"1.5px solid transparent", background:"#F7F7F7" });
+    Object.assign(S.label,    { letterSpacing:0.5, textTransform:"none", fontSize:12, color:th.textMid });
+  }
 
   const go = s => setScreen(s);
   const allFriends = [...friends].sort((a,b) => a.name.localeCompare(b.name, "nl"));

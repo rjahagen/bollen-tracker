@@ -63,6 +63,22 @@ export const THEMES = {
     overlay:  null,
     suitBg:   `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' opacity='0.04'%3E%3Ctext x='10' y='60' font-size='80' fill='%238b1a1a' font-family='serif'%3E%E2%99%A0%3C/text%3E%3C/svg%3E")`,
   },
+  sg: {
+    name: "SG",
+    bg:       "#FFFFFF",
+    surface:  "#F7F7F7",
+    surface2: "#EEEEEE",
+    gold:     "#FF3E43",
+    text:     "#080808",
+    textMid:  "#404040",
+    textDim:  "#8A8D93",
+    border:   "rgba(8,8,8,0.08)",
+    font:     "'Plus Jakarta Sans','Helvetica Neue',sans-serif",
+    titleFont:"'Plus Jakarta Sans','Helvetica Neue',sans-serif",
+    bgImage:  null,
+    overlay:  null,
+    suitBg:   "none",
+  },
 };
 
 // ── Bollen rounds ─────────────────────────────────────────────────────────────
