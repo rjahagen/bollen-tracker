@@ -70,6 +70,30 @@ export default   function SpelregelsScreen({ th, go, S, themeName }) {
           ],
         },
       },
+      sjoelen: {
+        nl: {
+          title: "Sjoelen",
+          intro: "Sjoelen is een behendigheidsspel: schuif 30 schijven over de sjoelbak en probeer ze door de vier poortjes te krijgen. Wie na alle beurten de meeste punten heeft, wint.",
+          sections: [
+            { heading: "Een beurt", body: "Je schuift 10 schijven. Schijven die niet in een poortje liggen, schuif je opnieuw (maximaal 3 keer in totaal). Daarna tel je wat er in de poortjes ligt. In totaal kunnen er dus 30 schijven worden geteld." },
+            { heading: "Punten per poortje", body: "De poortjes zijn van links naar rechts waard: 2, 3, 4 en 1 punt per schijf." },
+            { heading: "Complete set", body: "Een schijf in alle vier de poortjes is een complete set en is samen 20 punten waard (in plaats van 2+3+4+1 = 10). Eerst tel je alle complete sets, daarna de overgebleven schijven per poortje." },
+            { heading: "Maximale score", body: "De hoogste score in één beurt is 148 punten." },
+            { heading: "In de app", body: "Kies het aantal beurten per speler (1 t/m 5) en voeg spelers toe. Vul per beurt met + en − in hoeveel schijven er in elk poortje liggen; de score wordt automatisch uitgerekend. Bij gelijke eindstand winnen de spelers samen." },
+          ],
+        },
+        en: {
+          title: "Sjoelen",
+          intro: "Sjoelen is a Dutch shuffleboard game: slide 30 discs along the board and try to get them through the four gates. After all turns, the player with the most points wins.",
+          sections: [
+            { heading: "A turn", body: "You slide 10 discs. Discs that didn't end up in a gate are slid again (3 throws in total). Then you count what is in the gates, so up to 30 discs can be counted." },
+            { heading: "Points per gate", body: "From left to right the gates are worth 2, 3, 4 and 1 point per disc." },
+            { heading: "Complete set", body: "One disc in each of the four gates is a complete set, worth 20 points together (instead of 2+3+4+1 = 10). Count all complete sets first, then the remaining discs per gate." },
+            { heading: "Maximum score", body: "The highest possible score in one turn is 148 points." },
+            { heading: "In the app", body: "Choose the number of turns per player (1 to 5) and add players. For each turn, enter with + and − how many discs are in each gate; the score is calculated automatically. If the final scores are tied, the players win together." },
+          ],
+        },
+      },
       darts: {
         nl: {
           title: "Around The World",
@@ -112,7 +136,7 @@ export default   function SpelregelsScreen({ th, go, S, themeName }) {
           </div>
 
           <div style={{display:"flex",gap:8,padding:"12px 16px 0"}}>
-            {["bollen","toepen","darts"].map(g=>{
+            {["bollen","toepen","darts","sjoelen"].map(g=>{
               const isAct = activeGame===g;
               const isZenAct = isAct && themeName==="zen";
               return (

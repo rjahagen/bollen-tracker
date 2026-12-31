@@ -19,6 +19,7 @@ import PollsScreen         from './screens/PollsScreen';
 import CountdownScreen     from './screens/CountdownScreen';
 import DiceScreen          from './screens/DiceScreen';
 import DartsScreen         from './screens/DartsScreen';
+import SjoelenScreen       from './screens/SjoelenScreen';
 
 export default function App() {
   const [themeName, setThemeName]     = useState(() => loadS("cards_theme", "normal"));
@@ -27,6 +28,7 @@ export default function App() {
   const [bollenStats, setBollenStats] = useState({});
   const [toepStats, setToepStats]     = useState({});
   const [dartsStats, setDartsStats]   = useState({});
+  const [sjoelStats, setSjoelStats]   = useState({});
   const [selFriend, setSelFriend]     = useState(null);
   const [gamePlayers, setGamePlayers] = useState([]);
   const [gameMode, setGameMode]       = useState("bollen");
@@ -119,6 +121,17 @@ export default function App() {
       setToepStats(toep);
     }
     fetchStats();
+  }, []);
+  useEffect(()=>{
+    async function fetchSjoelStats() {
+      const { data, error } = await supabase.from('sjoelen_players').select('player_id, is_winner, total_score, rounds_played, best_round');
+      if (error) { console.error('[fetchSjoelStats] failed — has database-migration-sjoelen.sql been run in Supabase?', error); return; }
+      if (!data) return;
+      const agg = {};
+      data.forEach(row => addSjoelRow(agg, row));
+      setSjoelStats(agg);
+    }
+    fetchSjoelStats();
   }, []);
   useEffect(()=>{
     async function fetchDartsStats() {
@@ -426,6 +439,38 @@ export default function App() {
     } catch(e) { console.error('Supabase error:', e); }
   }
 
+  function addSjoelRow(agg, row) {
+    const s = agg[row.player_id] ? { ...agg[row.player_id] } : { games:0, wins:0, turns:0, total:0, best:0 };
+    s.games += 1;
+    if (row.is_winner) s.wins += 1;
+    s.turns += row.rounds_played||0;
+    s.total += row.total_score||0;
+    s.best = Math.max(s.best, row.best_round||0);
+    s.avgScore = s.turns>0 ? Math.round(s.total/s.turns) : null;
+    agg[row.player_id] = s;
+  }
+
+  async function saveSjoelenGame(rounds, entries) {
+    try {
+      const { data: gameRow, error } = await supabase.from('sjoelen_games').insert({ rounds }).select().single();
+      if (error || !gameRow) {
+        console.error('[saveSjoelenGame] could not insert into sjoelen_games — has database-migration-sjoelen.sql been run in Supabase?', error);
+        return;
+      }
+      const rows = entries.map(e => ({ sjoelen_game_id: gameRow.id, ...e }));
+      const { error: playersError } = await supabase.from('sjoelen_players').insert(rows);
+      if (playersError) {
+        console.error('[saveSjoelenGame] could not insert into sjoelen_players:', playersError);
+        return;
+      }
+      setSjoelStats(prev => {
+        const next = { ...prev };
+        entries.forEach(e => addSjoelRow(next, e));
+        return next;
+      });
+    } catch(e) { console.error('Sjoelen stats save error:', e); }
+  }
+
   async function saveDartsGame(mode, entries) {
     try {
       const { data: gameRow, error } = await supabase.from('darts_games').insert({ mode }).select().single();
@@ -521,7 +566,7 @@ export default function App() {
     <FriendPageScreen
       th={th} S={S} themeName={themeName}
       selFriend={selFriend} friendStats={friendStats}
-      bollenStats={bollenStats} toepStats={toepStats} dartsStats={dartsStats}
+      bollenStats={bollenStats} toepStats={toepStats} dartsStats={dartsStats} sjoelStats={sjoelStats}
       updatePhoto={updatePhoto} updateBirthday={updateBirthday}
       deleteFriend={deleteFriend} go={go}
     />
@@ -613,6 +658,10 @@ export default function App() {
 
   if (screen==="darts") return (
     <DartsScreen th={th} go={go} S={S} themeName={themeName} groupFriends={groupFriends} saveDartsGame={saveDartsGame}/>
+  );
+
+  if (screen==="sjoelen") return (
+    <SjoelenScreen th={th} go={go} S={S} themeName={themeName} groupFriends={groupFriends} saveSjoelenGame={saveSjoelenGame}/>
   );
 
   return null;

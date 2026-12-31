@@ -3,16 +3,18 @@ import Wrap from '../components/Wrap';
 import Avatar from '../components/Avatar';
 import StatPill from '../components/StatPill';
 
-export default function FriendPageScreen({ th, S, themeName, selFriend, friendStats, bollenStats, toepStats, dartsStats, updatePhoto, updateBirthday, deleteFriend, go }) {
+export default function FriendPageScreen({ th, S, themeName, selFriend, friendStats, bollenStats, toepStats, dartsStats, sjoelStats={}, updatePhoto, updateBirthday, deleteFriend, go }) {
   const getBollenSt = id => bollenStats[id]||{games:0,wins:0};
   const getToepSt   = id => toepStats[id]||{games:0,wins:0};
   const getDartsSt  = id => dartsStats[id]||{games:0,wins:0,accuracy:null,avgFinishDarts:null};
+  const ss=sjoelStats[selFriend.id]||{games:0,wins:0,avgScore:null,best:0};
   const bs=getBollenSt(selFriend.id); const ts=getToepSt(selFriend.id); const ds=getDartsSt(selFriend.id);
-  const tg=bs.games+ts.games+ds.games; const tw=bs.wins+ts.wins+ds.wins;
+  const tg=bs.games+ts.games+ds.games+ss.games; const tw=bs.wins+ts.wins+ds.wins+ss.wins;
   const pct=tg>0?Math.round(tw/tg*100):0;
   const bPct=bs.games>0?Math.round(bs.wins/bs.games*100):0;
   const tPct=ts.games>0?Math.round(ts.wins/ts.games*100):0;
   const dPct=ds.games>0?Math.round(ds.wins/ds.games*100):0;
+  const sPct=ss.games>0?Math.round(ss.wins/ss.games*100):0;
   return (
     <Wrap th={th} S={S} themeName={themeName}>
       <div style={S.header}>
@@ -79,7 +81,7 @@ export default function FriendPageScreen({ th, S, themeName, selFriend, friendSt
           <StatPill label="Win %" value={tPct+"%"} th={th}/>
         </div>
         <p style={{...S.label,textAlign:"left",margin:"12px 0 6px"}}>Darts</p>
-        <div style={{...S.card,padding:"14px 8px",margin:"0 0 20px"}}>
+        <div style={{...S.card,padding:"14px 8px",margin:"0 0 12px"}}>
           <div style={{display:"flex",justifyContent:"space-around",marginBottom:ds.games>0?12:0}}>
             <StatPill label="Gespeeld" value={ds.games} th={th}/>
             <div style={{width:1,background:th.border}}/>
@@ -93,6 +95,24 @@ export default function FriendPageScreen({ th, S, themeName, selFriend, friendSt
               <StatPill label="Nauwkeurig" value={ds.accuracy!=null?ds.accuracy+"%":"-"} th={th}/>
               <div style={{width:1,background:th.border}}/>
               <StatPill label="Gem. darts" value={ds.avgFinishDarts??"-"} th={th}/>
+            </div>
+          </>)}
+        </div>
+        <p style={{...S.label,textAlign:"left",margin:"12px 0 6px"}}>Sjoelen</p>
+        <div style={{...S.card,padding:"14px 8px",margin:"0 0 20px"}}>
+          <div style={{display:"flex",justifyContent:"space-around",marginBottom:ss.games>0?12:0}}>
+            <StatPill label="Gespeeld" value={ss.games} th={th}/>
+            <div style={{width:1,background:th.border}}/>
+            <StatPill label="Gewonnen" value={ss.wins} th={th}/>
+            <div style={{width:1,background:th.border}}/>
+            <StatPill label="Win %" value={sPct+"%"} th={th}/>
+          </div>
+          {ss.games>0&&(<>
+            <div style={{height:1,background:th.border,margin:"0 0 12px"}}/>
+            <div style={{display:"flex",justifyContent:"space-around"}}>
+              <StatPill label="Gem. score" value={ss.avgScore??"-"} th={th}/>
+              <div style={{width:1,background:th.border}}/>
+              <StatPill label="Beste score" value={ss.best||"-"} th={th}/>
             </div>
           </>)}
         </div>
