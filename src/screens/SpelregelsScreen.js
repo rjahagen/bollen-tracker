@@ -76,6 +76,7 @@ export default   function SpelregelsScreen({ th, go, S, themeName }) {
           intro: "Sjoelen is een behendigheidsspel: schuif schijven over de sjoelbak en probeer ze door de vier poortjes te krijgen.",
           sections: [
             { heading: "Een ronde", body: "Je schuift de schijven 3 keer achter elkaar. Schijven die in een poortje zijn beland, blijven in het vakje liggen en kunnen niet opnieuw worden gebruikt. Zijn alle schijven geschoven? Dan beweeg je een vinger voor de poortjes langs: wat daarbij in de poortjes schuift blijft liggen, de rest gaat terug en wordt opnieuw geschoven." },
+            { heading: "Schijf opnieuw schuiven", body: "Een schijf die terugstuitert en onder de startbalk terechtkomt, of die bovenop een andere schijf landt, mag je opnieuw schuiven. Hetzelfde geldt voor een schijf die je met je arm onder de balk kunt bereiken." },
             { heading: "Punten per poortje", body: "De poortjes zijn van links naar rechts waard: 2, 3, 4 en 1 punt per schijf." },
             { heading: "Complete set", body: "Na de 3 keer schuiven tel je eerst de complete sets: een schijf in elk van de poortjes 1, 2, 3 en 4 is samen 20 punten waard (dubbel, in plaats van 10). Alle andere schijven tel je daarna apart bij elkaar op. Dat is de score van één ronde." },
             { heading: "Maximale score", body: "De hoogste score in één beurt is 148 punten." },
@@ -88,6 +89,7 @@ export default   function SpelregelsScreen({ th, go, S, themeName }) {
           intro: "Sjoelen is a Dutch shuffleboard game: slide discs along the board and try to get them through the four gates.",
           sections: [
             { heading: "A round", body: "You slide the discs 3 times in a row. Discs that entered a gate stay in the pocket and can't be used again. When all discs have been slid, you move a finger in front of the gates: whatever moves into the gates stays, the rest goes back and is slid again." },
+            { heading: "Re-throwing a disc", body: "A disc that bounces back under the start bar, or lands on top of another disc, may be thrown again. The same goes for a disc you can reach with your arm under the bar." },
             { heading: "Points per gate", body: "From left to right the gates are worth 2, 3, 4 and 1 point per disc." },
             { heading: "Complete set", body: "After the 3 throws, first count the complete sets: one disc in each of gates 1, 2, 3 and 4 is worth 20 points together (double, instead of 10). All other discs are then counted separately and added up. That is the score of one round." },
             { heading: "Maximum score", body: "The highest possible score in one turn is 148 points." },
