@@ -441,13 +441,15 @@ export default function App() {
   }
 
   function addSjoelRow(agg, row) {
-    const s = agg[row.player_id] ? { ...agg[row.player_id] } : { games:0, wins:0, turns:0, total:0, best:0 };
+    const s = agg[row.player_id] ? { ...agg[row.player_id] } : { games:0, wins:0, turns:0, total:0, best:0, bestGame:0 };
     s.games += 1;
     if (row.is_winner) s.wins += 1;
     s.turns += row.rounds_played||0;
     s.total += row.total_score||0;
     s.best = Math.max(s.best, row.best_round||0);
+    s.bestGame = Math.max(s.bestGame||0, row.total_score||0);
     s.avgScore = s.turns>0 ? Math.round(s.total/s.turns) : null;
+    s.avgGame = s.games>0 ? Math.round(s.total/s.games) : null;
     agg[row.player_id] = s;
   }
 

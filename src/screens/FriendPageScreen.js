@@ -7,7 +7,7 @@ export default function FriendPageScreen({ th, S, themeName, selFriend, friendSt
   const getBollenSt = id => bollenStats[id]||{games:0,wins:0};
   const getToepSt   = id => toepStats[id]||{games:0,wins:0};
   const getDartsSt  = id => dartsStats[id]||{games:0,wins:0,accuracy:null,avgFinishDarts:null};
-  const ss=sjoelStats[selFriend.id]||{games:0,wins:0,avgScore:null,best:0};
+  const ss=sjoelStats[selFriend.id]||{games:0,wins:0,avgScore:null,avgGame:null,best:0,bestGame:0};
   const bs=getBollenSt(selFriend.id); const ts=getToepSt(selFriend.id); const ds=getDartsSt(selFriend.id);
   const tg=bs.games+ts.games+ds.games+ss.games; const tw=bs.wins+ts.wins+ds.wins+ss.wins;
   const pct=tg>0?Math.round(tw/tg*100):0;
@@ -112,7 +112,13 @@ export default function FriendPageScreen({ th, S, themeName, selFriend, friendSt
             <div style={{display:"flex",justifyContent:"space-around"}}>
               <StatPill label="Gem. per ronde" value={ss.avgScore??"-"} th={th}/>
               <div style={{width:1,background:th.border}}/>
-              <StatPill label="Beste score" value={ss.best||"-"} th={th}/>
+              <StatPill label="Beste ronde" value={ss.best||"-"} th={th}/>
+            </div>
+            <div style={{height:1,background:th.border,margin:"12px 0"}}/>
+            <div style={{display:"flex",justifyContent:"space-around"}}>
+              <StatPill label="Gem. per spel" value={ss.avgGame??"-"} th={th}/>
+              <div style={{width:1,background:th.border}}/>
+              <StatPill label="Topscore spel" value={ss.bestGame||"-"} th={th}/>
             </div>
           </>)}
         </div>
