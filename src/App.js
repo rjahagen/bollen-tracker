@@ -123,16 +123,8 @@ export default function App() {
     fetchStats();
   }, []);
   useEffect(()=>{
-    async function fetchSjoelStats() {
-      const { data, error } = await supabase.from('sjoelen_players').select('player_id, is_winner, total_score, rounds_played, best_round');
-      if (error) { console.error('[fetchSjoelStats] failed — has database-migration-sjoelen.sql been run in Supabase?', error); return; }
-      if (!data) return;
-      const agg = {};
-      data.forEach(row => addSjoelRow(agg, row));
-      setSjoelStats(agg);
-    }
-    fetchSjoelStats();
-  }, []);
+    loadSjoelStats();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(()=>{
     async function fetchDartsStats() {
       const { data, error } = await supabase.from('darts_players').select('player_id, is_winner, darts_thrown, darts_missed');
@@ -439,6 +431,15 @@ export default function App() {
     } catch(e) { console.error('Supabase error:', e); }
   }
 
+  async function loadSjoelStats() {
+    const { data, error } = await supabase.from('sjoelen_players').select('player_id, is_winner, total_score, rounds_played, best_round');
+    if (error) { console.error('[loadSjoelStats] failed — has database-migration-sjoelen.sql been run in Supabase?', error); return; }
+    if (!data) return;
+    const agg = {};
+    data.forEach(row => addSjoelRow(agg, row));
+    setSjoelStats(agg);
+  }
+
   function addSjoelRow(agg, row) {
     const s = agg[row.player_id] ? { ...agg[row.player_id] } : { games:0, wins:0, turns:0, total:0, best:0 };
     s.games += 1;
@@ -468,7 +469,22 @@ export default function App() {
         entries.forEach(e => addSjoelRow(next, e));
         return next;
       });
+      return gameRow.id;
     } catch(e) { console.error('Sjoelen stats save error:', e); }
+    return null;
+  }
+
+  // Used when a round is added to a game that was already saved: rewrite that game's player rows.
+  async function replaceSjoelenGame(gameId, rounds, entries) {
+    try {
+      await supabase.from('sjoelen_games').update({ rounds }).eq('id', gameId);
+      const { error: delError } = await supabase.from('sjoelen_players').delete().eq('sjoelen_game_id', gameId);
+      if (delError) { console.error('[replaceSjoelenGame] delete failed:', delError); return; }
+      const rows = entries.map(e => ({ sjoelen_game_id: gameId, ...e }));
+      const { error } = await supabase.from('sjoelen_players').insert(rows);
+      if (error) { console.error('[replaceSjoelenGame] insert failed:', error); return; }
+      await loadSjoelStats();
+    } catch(e) { console.error('Sjoelen replace error:', e); }
   }
 
   async function saveDartsGame(mode, entries) {
@@ -661,7 +677,7 @@ export default function App() {
   );
 
   if (screen==="sjoelen") return (
-    <SjoelenScreen th={th} go={go} S={S} themeName={themeName} groupFriends={groupFriends} saveSjoelenGame={saveSjoelenGame}/>
+    <SjoelenScreen th={th} go={go} S={S} themeName={themeName} groupFriends={groupFriends} saveSjoelenGame={saveSjoelenGame} replaceSjoelenGame={replaceSjoelenGame}/>
   );
 
   return null;

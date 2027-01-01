@@ -110,7 +110,7 @@ export default function FriendPageScreen({ th, S, themeName, selFriend, friendSt
           {ss.games>0&&(<>
             <div style={{height:1,background:th.border,margin:"0 0 12px"}}/>
             <div style={{display:"flex",justifyContent:"space-around"}}>
-              <StatPill label="Gem. score" value={ss.avgScore??"-"} th={th}/>
+              <StatPill label="Gem. per ronde" value={ss.avgScore??"-"} th={th}/>
               <div style={{width:1,background:th.border}}/>
               <StatPill label="Beste score" value={ss.best||"-"} th={th}/>
             </div>

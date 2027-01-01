@@ -60,7 +60,7 @@ export default function HomeScreen({ th, S, themeName, setThemeName, isIPad, cur
       accentBorder: themeName==="wsw"?"3px solid #00f0ff":null, live: !!liveT },
     { label:"Around The World", sub:"Dartbord — raak 1 t/m 20 en de bull, om de beurt", action:()=>go("darts"),
       accentBorder: themeName==="wsw"?"3px solid #ff2ee6":null },
-    { label:"Sjoelen", sub:"Schuif 30 schijven door de poorten — 2, 3, 4 en 1", action:()=>go("sjoelen"),
+    { label:"Sjoelen", sub:"Schuif de schijven door de poorten — 2, 3, 4 en 1", action:()=>go("sjoelen"),
       accentBorder: themeName==="wsw"?"3px solid #00f0ff":null },
     { label:"Dobbelstenen", sub:"Gooi 1, 3 of 5 dobbelstenen — hou ze vast voor Yahtzee", action:()=>go("dice"),
       accentBorder: themeName==="wsw"?"3px solid #7f5bff":null },

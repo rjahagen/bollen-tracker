@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import ZenPaper, { ZEN_STYLE } from '../components/ZenPaper';
 import Avatar from '../components/Avatar';
 
 // Gates as seen from the thrower, left to right on a standard sjoelbak.
 const GATES = [2, 3, 4, 1];
 const DISCS_PER_TURN = 30;
+const MAX_ROUNDS = 5;
 const SET_BONUS = 20; // one disc in each of the four gates = 20 points (instead of 2+3+4+1 = 10)
 
 export function sjoelScore(counts) {
@@ -15,7 +16,7 @@ export function sjoelScore(counts) {
 const emptyTurn = () => [0, 0, 0, 0];
 const sumDiscs = c => c.reduce((a, b) => a + b, 0);
 
-export default function SjoelenScreen({ th, go, S, themeName, groupFriends = [], saveSjoelenGame }) {
+export default function SjoelenScreen({ th, go, S, themeName, groupFriends = [], saveSjoelenGame, replaceSjoelenGame }) {
   const [players, setPlayers]   = useState([]);
   const [newName, setNewName]   = useState("");
   const [rounds, setRounds]     = useState(3);
@@ -23,7 +24,7 @@ export default function SjoelenScreen({ th, go, S, themeName, groupFriends = [],
   const [finished, setFinished] = useState(false);
   const [entries, setEntries]   = useState([]); // entries[turnIdx] = [count gate2, gate3, gate4, gate1]
   const [turn, setTurn]         = useState(0);
-  const [saved, setSaved]       = useState(false);
+  const savedRef = useRef(null); // promise of the saved game's id (so an extra round updates the same game)
 
   const P = players.length;
   const totalTurns = rounds * P;
@@ -45,7 +46,7 @@ export default function SjoelenScreen({ th, go, S, themeName, groupFriends = [],
     setEntries(Array.from({ length: rounds * P }, emptyTurn));
     setTurn(0);
     setFinished(false);
-    setSaved(false);
+    savedRef.current = null;
     setStarted(true);
   }
 
@@ -69,7 +70,16 @@ export default function SjoelenScreen({ th, go, S, themeName, groupFriends = [],
     if (finished) { setFinished(false); return; }
     if (turn > 0) setTurn(t => t - 1);
   }
-  function newGame() { setStarted(false); setFinished(false); setEntries([]); setTurn(0); }
+  function newGame() { setStarted(false); setFinished(false); setEntries([]); setTurn(0); savedRef.current = null; }
+
+  function addExtraRound() {
+    if (rounds >= MAX_ROUNDS) return;
+    const oldTotal = rounds * P;
+    setEntries(e => [...e, ...Array.from({ length: P }, emptyTurn)]);
+    setRounds(r => r + 1);
+    setTurn(oldTotal);
+    setFinished(false);
+  }
 
   // Per-player totals. While playing, only turns up to and including the current one count.
   function turnsFor(pIdx) {
@@ -84,20 +94,26 @@ export default function SjoelenScreen({ th, go, S, themeName, groupFriends = [],
   const ranking = players.map((p, i) => ({ p, i, total: totals[i] })).sort((a, b) => b.total - a.total);
   const topScore = ranking.length ? ranking[0].total : 0;
 
+  const avgOf = i => { const s = turnsFor(i); return s.length ? Math.round(s.reduce((a, b) => a + b, 0) / s.length) : "-"; };
+
   useEffect(() => {
-    if (finished && !saved && saveSjoelenGame) {
-      setSaved(true);
-      saveSjoelenGame(rounds, players.map((p, i) => {
-        const scores = turnsFor(i);
-        return {
-          player_id: p.id,
-          player_name: p.name,
-          is_winner: totals[i] === topScore,
-          total_score: totals[i],
-          rounds_played: scores.length,
-          best_round: scores.length ? Math.max(...scores) : 0,
-        };
-      }));
+    if (!finished || !saveSjoelenGame) return;
+    const payload = players.map((p, i) => {
+      const scores = turnsFor(i);
+      return {
+        player_id: p.id,
+        player_name: p.name,
+        is_winner: totals[i] === topScore,
+        total_score: totals[i],
+        rounds_played: scores.length,
+        best_round: scores.length ? Math.max(...scores) : 0,
+      };
+    });
+    if (savedRef.current) {
+      // an extra round was added after the game was already saved: update that game instead of adding a second one
+      savedRef.current = savedRef.current.then(async id => { if (id) await replaceSjoelenGame(id, rounds, payload); return id; });
+    } else {
+      savedRef.current = saveSjoelenGame(rounds, payload);
     }
   }, [finished]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -136,7 +152,7 @@ export default function SjoelenScreen({ th, go, S, themeName, groupFriends = [],
 
         {!started ? (
           <div style={{ padding: "16px 16px 96px" }}>
-            <p style={{ ...S.label, margin: "8px 0 8px" }}>Aantal beurten per speler</p>
+            <p style={{ ...S.label, margin: "8px 0 8px" }}>Aantal rondes</p>
             <div style={{ display: "flex", gap: 8, marginBottom: 24 }}>{[1, 2, 3, 4, 5].map(roundBtn)}</div>
 
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", margin: "8px 0 14px" }}>
@@ -192,19 +208,24 @@ export default function SjoelenScreen({ th, go, S, themeName, groupFriends = [],
                 <div key={r.p.id} style={{ ...S.card, display: "flex", alignItems: "center", gap: 12, margin: "6px 0", border: `1px solid ${r.total === topScore ? th.gold : th.border}` }}>
                   <div style={{ width: 20, fontSize: 14, fontWeight: 700, color: th.textDim }}>{pos + 1}</div>
                   <Avatar player={r.p} th={th} size={32} />
-                  <div style={{ flex: 1, fontWeight: 700, fontSize: 14, color: r.total === topScore ? th.gold : th.text, letterSpacing: 1 }}>{r.p.name}</div>
+                  <div style={{ flex: 1, fontWeight: 700, fontSize: 14, color: r.total === topScore ? th.gold : th.text, letterSpacing: 1 }}>{r.p.name}
+                    <div style={{ fontSize: 11, fontWeight: 400, color: th.textDim, letterSpacing: 0 }}>Gemiddeld {avgOf(r.i)} per ronde</div>
+                  </div>
                   <div style={{ fontSize: 12, color: th.textDim }}>{turnsFor(r.i).join(" · ")}</div>
                   <div style={{ fontSize: 18, fontWeight: 700, color: th.text, minWidth: 36, textAlign: "right" }}>{r.total}</div>
                 </div>
               ))}
             </div>
-            <button style={{ ...S.secondary, margin: "16px 0 10px" }} onClick={prevTurn}>↺ Laatste beurt aanpassen</button>
+            {rounds < MAX_ROUNDS && (
+              <button style={{ ...S.secondary, margin: "16px 0 0" }} onClick={addExtraRound}>+ Extra ronde ({rounds + 1} van {MAX_ROUNDS})</button>
+            )}
+            <button style={{ ...S.secondary, margin: "10px 0 10px" }} onClick={prevTurn}>↺ Laatste ronde aanpassen</button>
             <button style={S.primary} onClick={newGame}>Nieuw spel</button>
           </div>
         ) : (
           <div style={{ padding: "8px 16px 96px", textAlign: "center" }}>
             <p style={{ color: th.textDim, fontSize: 11, letterSpacing: 2, textTransform: "uppercase", margin: "12px 0 8px" }}>
-              Beurt {curRound} van {rounds}
+              Ronde {curRound} van {rounds}
             </p>
             <Avatar player={curPlayer} th={th} size={56} style={{ margin: "0 auto 8px", border: `1px solid ${th.gold}` }} />
             <p style={{ color: th.gold, fontSize: 22, fontWeight: 700, letterSpacing: 1, margin: "0 0 14px", fontFamily: th.titleFont }}>{curPlayer?.name}</p>
@@ -223,7 +244,7 @@ export default function SjoelenScreen({ th, go, S, themeName, groupFriends = [],
             <p style={{ color: th.textDim, fontSize: 12, margin: "0 0 4px" }}>
               Schijven geteld: {curDiscs}/{DISCS_PER_TURN}{curSets > 0 ? ` · ${curSets}× complete set (+20)` : ""}
             </p>
-            <p style={{ color: th.textMid, fontSize: 14, margin: "0 0 16px" }}>Score deze beurt: <b style={{ color: th.gold, fontSize: 18 }}>{curScore}</b></p>
+            <p style={{ color: th.textMid, fontSize: 14, margin: "0 0 16px" }}>Score deze ronde: <b style={{ color: th.gold, fontSize: 18 }}>{curScore}</b></p>
 
             <div style={{ display: "flex", gap: 8, justifyContent: "center", marginBottom: 20 }}>
               <button style={{ ...S.secondary, width: "auto", padding: "11px 18px" }} disabled={turn === 0} onClick={prevTurn}>‹ Vorige</button>
@@ -235,7 +256,9 @@ export default function SjoelenScreen({ th, go, S, themeName, groupFriends = [],
               {players.map((p, i) => (
                 <div key={p.id} style={{ ...S.card, display: "flex", alignItems: "center", gap: 12, margin: "6px 0", border: `1px solid ${i === curPlayerIdx ? th.gold : th.border}` }}>
                   <Avatar player={p} th={th} size={32} />
-                  <div style={{ flex: 1, fontWeight: 700, fontSize: 14, color: i === curPlayerIdx ? th.gold : th.text, letterSpacing: 1 }}>{p.name}</div>
+                  <div style={{ flex: 1, fontWeight: 700, fontSize: 14, color: i === curPlayerIdx ? th.gold : th.text, letterSpacing: 1 }}>{p.name}
+                    <div style={{ fontSize: 11, fontWeight: 400, color: th.textDim, letterSpacing: 0 }}>Gemiddeld {avgOf(i)} per ronde</div>
+                  </div>
                   <div style={{ fontSize: 12, color: th.textDim }}>{turnsFor(i).join(" · ")}</div>
                   <div style={{ fontSize: 18, fontWeight: 700, color: th.text, minWidth: 36, textAlign: "right" }}>{totals[i]}</div>
                 </div>
