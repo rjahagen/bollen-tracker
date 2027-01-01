@@ -13,6 +13,29 @@ export function sjoelScore(counts) {
   return sets * SET_BONUS + counts.reduce((sum, c, i) => sum + (c - sets) * GATES[i], 0);
 }
 
+// Brass dots as on a real sjoelbak: 2 = two side by side, 3 = triangle, 4 = square, 1 = single dot.
+const DOT_LAYOUT = {
+  1: [[20, 14]],
+  2: [[11, 14], [29, 14]],
+  3: [[20, 8], [11, 21], [29, 21]],
+  4: [[11, 8], [29, 8], [11, 21], [29, 21]],
+};
+function GateDots({ value }) {
+  return (
+    <svg viewBox="0 0 40 29" role="img" aria-label={`Poort ${value}`}
+      style={{ width: "88%", maxWidth: 84, display: "block", background: "linear-gradient(180deg,#e3c28a,#c99a57)", borderRadius: 6, border: "1px solid #8a6630" }}>
+      <defs>
+        <radialGradient id="sjBrass" cx="35%" cy="30%" r="75%">
+          <stop offset="0%" stopColor="#fff1b8" />
+          <stop offset="45%" stopColor="#c89a32" />
+          <stop offset="100%" stopColor="#7a5514" />
+        </radialGradient>
+      </defs>
+      {DOT_LAYOUT[value].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={3.6} fill="url(#sjBrass)" stroke="#5b3f0e" strokeWidth={0.4} />)}
+    </svg>
+  );
+}
+
 const emptyTurn = () => [0, 0, 0, 0];
 const sumDiscs = c => c.reduce((a, b) => a + b, 0);
 
@@ -233,8 +256,7 @@ export default function SjoelenScreen({ th, go, S, themeName, groupFriends = [],
             <div style={{ display: "flex", gap: 8, justifyContent: "center", marginBottom: 10 }}>
               {GATES.map((g, i) => (
                 <div key={g} style={{ ...S.card, flex: 1, padding: "10px 4px", margin: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
-                  <div style={{ fontSize: 11, color: th.textDim, letterSpacing: 1, textTransform: "uppercase" }}>Poort</div>
-                  <div style={{ fontSize: 30, fontWeight: 700, color: th.gold, fontFamily: th.titleFont, lineHeight: 1 }}>{g}</div>
+                  <GateDots value={g} />
                   <button style={stepBtn} onClick={() => adjust(i, 1)} disabled={curDiscs >= DISCS_PER_TURN}>+</button>
                   <div style={{ fontSize: 26, fontWeight: 700, color: th.text, minHeight: 32 }}>{cur[i]}</div>
                   <button style={stepBtn} onClick={() => adjust(i, -1)} disabled={cur[i] <= 0}>−</button>
